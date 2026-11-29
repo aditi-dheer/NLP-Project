@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+*.joblib
+fixtures/
+data/
+*.zip
+.venv
