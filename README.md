@@ -1,4 +1,8 @@
-# Supervised classifier, features, external tools
+# Sentence Splitter
+
+The corpus preparation guide covers the course WSJ archive, Universal Dependencies data and the commands for running both baselines through the official scorer. [Prepare and score the data](data_pipeline/INTEGRATION.md)
+
+## Classifier, baselines and evaluation
 
 ```
 sentsplit/candidates.py   candidate generation (punct, closers, newline, para, optional : ;)
@@ -12,14 +16,14 @@ sentsplit/scorer.py       OFFICIAL scorer: P/R/F1, no-final variant, per-genre b
 sentsplit/error_analysis.py  error categories + sampled errors for manual inspection
 sentsplit/io.py           doc / offset formats + THE OFFSET CONVENTION
 tools/make_fixtures.py    synthetic docs with gold offsets
-tests/                    41 tests
+tests/                    model, scorer and integration tests
 ```
-Setup: `pip install -r requirements.txt`. Run tests: `python -m pytest tests -q`.
+Setup: `pip install -r requirements.txt`. Run the model and corpus tests from the repository root with `python -m pytest -q`.
 
 ## Baselines, official scorer, error analysis (Eric)
 
 All three use the team format: documents (`.txt` directory or `.jsonl`) and
-offsets JSON `{doc_id: [end, ...]}` with the convention in `sentsplit/io.py`.
+offsets as either JSON `{doc_id: [end, ...]}` or corpus `gold.jsonl` records. Both use the convention in `sentsplit/io.py`.
 
 ```
 # System A (split after every . ? !) and System B (rules)

@@ -1,0 +1,15 @@
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+*.mrg
+*.conllu
+*.pos
+*.words
+processed/
+raw/
+.cache/
+!examples/*.pos

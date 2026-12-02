@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sbd-corpora"
+version = "0.1.0"
+description = "WSJ/UD conversion, alignment, and audited splits for sentence boundary detection"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+sbd-corpora = "sbd_corpora.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
