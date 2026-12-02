@@ -27,7 +27,10 @@ def _write_jsonl_atomic(path: Path, records: Iterable[dict]) -> None:
     os.replace(temp_path, path)
 
 
-def write_dataset(documents: Iterable[Document], output_root: Path, dataset_name: str) -> dict:
+def write_dataset(
+    documents: Iterable[Document], output_root: Path, dataset_name: str,
+    *, wsj_coverage: dict | None = None,
+) -> dict:
     if not dataset_name or any(ch in dataset_name for ch in "\\/."):
         raise DataError("dataset_name must be one directory-safe identifier")
     docs = sorted(documents, key=lambda d: (d.split, d.doc_id))
@@ -74,6 +77,8 @@ def write_dataset(documents: Iterable[Document], output_root: Path, dataset_name
         "observed_wsj_sections": sections,
         "note": "A split with no source files is omitted; the manifest does not imply complete WSJ coverage.",
     }
+    if wsj_coverage is not None:
+        manifest["wsj_article_coverage"] = wsj_coverage
     target.mkdir(parents=True, exist_ok=True)
     path = target / "manifest.json"
     tmp_manifest = target / ".manifest.tmp"
@@ -150,7 +155,19 @@ def validate_dataset(folder: Path) -> dict[str, int]:
                 raise DataError(f"Invalid gold offsets for {doc_id}")
             if not isinstance(starts, list) or any(type(p) is not int for p in starts):
                 raise DataError(f"Invalid paragraph offsets for {doc_id}")
-            Document(doc_id, doc.get("source"), split, doc["text"], tuple(ends), tuple(starts)).validate()
+            if "raw_sentence_end_offsets" in doc or "sentence_end_offsets" in doc:
+                raise DataError(f"Gold sentence offsets present in model input for {doc_id}")
+            raw_ends = gold_by_id[doc_id].get("raw_sentence_end_offsets")
+            if raw_ends is not None and not isinstance(raw_ends, list):
+                raise DataError(f"Invalid raw offsets for {doc_id}")
+            provenance = doc.get("provenance", {})
+            if not isinstance(provenance, dict):
+                raise DataError(f"Invalid provenance for {doc_id}")
+            Document(
+                doc_id, doc.get("source"), split, doc["text"], tuple(ends), tuple(starts),
+                provenance=provenance,
+                raw_sentence_end_offsets=tuple(raw_ends) if raw_ends is not None else None,
+            ).validate()
             counts[split] += 1
             counts[split + "_sentences"] += len(ends)
         if reported.get("sentences") != counts[split + "_sentences"]:

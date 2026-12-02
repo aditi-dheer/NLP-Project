@@ -21,6 +21,7 @@ class Document:
     sentence_end_offsets: tuple[int, ...]
     paragraph_start_offsets: tuple[int, ...] = (0,)
     provenance: dict[str, str] = field(default_factory=dict)
+    raw_sentence_end_offsets: tuple[int, ...] | None = None
 
     def validate(self) -> None:
         if not self.doc_id or not self.source:
@@ -38,6 +39,18 @@ class Document:
             previous = end
         if self.text[self.sentence_end_offsets[-1] :].strip():
             raise DataError(f"Unaccounted nonwhitespace text at the end of {self.doc_id}")
+        if self.provenance.get("alignment") == "raw" and "raw_layout" in self.provenance and self.raw_sentence_end_offsets is None:
+            raise DataError(f"Missing original raw offsets in {self.doc_id}")
+        if self.raw_sentence_end_offsets is not None:
+            raw_ends = self.raw_sentence_end_offsets
+            raw_length = self.provenance.get("raw_characters", "")
+            if (len(raw_ends) != len(self.sentence_end_offsets)
+                    or any(type(end) is not int or end <= 0 for end in raw_ends)
+                    or any(b <= a for a, b in zip(raw_ends, raw_ends[1:]))
+                    or not isinstance(raw_length, str) or not raw_length.isdecimal()
+                    or raw_ends[-1] > int(raw_length)
+                    or self.provenance.get("alignment") != "raw"):
+                raise DataError(f"Invalid original raw offsets in {self.doc_id}")
         if not self.paragraph_start_offsets or self.paragraph_start_offsets[0] != 0:
             raise DataError(f"Paragraph offsets must start with 0 in {self.doc_id}")
         starts = self.paragraph_start_offsets
@@ -59,7 +72,10 @@ class Document:
 
     def gold_record(self) -> dict:
         self.validate()
-        return {
+        record = {
             "document_id": self.doc_id,
             "sentence_end_offsets": list(self.sentence_end_offsets),
         }
+        if self.raw_sentence_end_offsets is not None:
+            record["raw_sentence_end_offsets"] = list(self.raw_sentence_end_offsets)
+        return record

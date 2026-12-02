@@ -14,3 +14,6 @@ sbd-corpora = "sbd_corpora.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+sbd_corpora = ["wsj_article_counts.tsv", "wsj_article_counts.LICENSE.txt"]

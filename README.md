@@ -1,6 +1,6 @@
 # Sentence Splitter
 
-The corpus preparation guide covers the course WSJ archive, Universal Dependencies data and the commands for running both baselines through the official scorer. [Prepare and score the data](data_pipeline/INTEGRATION.md)
+The [corpus handoff](data_pipeline/INTEGRATION.md) lists the available WSJ and Universal Dependencies splits, how to reproduce them, and how to train and score the team systems.
 
 ## Classifier, baselines and evaluation
 

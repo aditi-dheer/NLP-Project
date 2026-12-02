@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 from typing import Iterable
@@ -77,19 +78,23 @@ def _top_level_trees(text: str) -> Iterable[str]:
 
 
 def read_mrg_sentences(path: Path) -> list[list[str]]:
+    return parse_mrg_sentences(path.read_text(encoding="utf-8-sig"), str(path))
+
+
+def parse_mrg_sentences(text: str, source: str) -> list[list[str]]:
     sentences: list[list[str]] = []
-    for tree in _top_level_trees(path.read_text(encoding="utf-8-sig")):
+    for tree in _top_level_trees(text):
         words = [word for pos, word in LEAF.findall(tree) if pos != "-NONE-"]
         if not words:
-            raise DataError(f"Tree with no words in {path}")
+            raise DataError(f"Tree with no words in {source}")
         sentences.append(words)
     if not sentences:
-        raise DataError(f"No PTB parse trees found in {path}")
+        raise DataError(f"No PTB parse trees found in {source}")
     return sentences
 
 
 def ptb_surface(token: str) -> str:
-    return PTB_NORMALIZE.get(token, token)
+    return PTB_NORMALIZE.get(token, token).replace(r"\/", "/").replace(r"\*", "*")
 
 
 def detokenize_wsj(sentences: list[list[str]]) -> tuple[str, tuple[int, ...]]:
@@ -131,11 +136,33 @@ def _raw_variant_match(raw: str, cursor: int, token: str) -> int | None:
     elif token in {"`", "'"}:
         variants.extend(["‘", "’"])
     if token == "--":
-        variants.append("–")
+        variants.extend(["–", "—"])
+    if token == "...":
+        spaced = re.match(r"\.\s*\.\s*\.", raw[cursor:cursor + 16])
+        if spaced:
+            return cursor + spaced.end()
+        variants.append("…")
     for variant in sorted(set(variants), key=len, reverse=True):
         if raw.startswith(variant, cursor):
             return cursor + len(variant)
+    # Some source lines separate slash compounds or initials with spaces.
+    # Require all of the original token's visible characters in order.
+    if r"\/" in token:
+        pattern = r"\s*/\s*".join(re.escape(part) for part in surface.split("/"))
+    elif re.fullmatch(r"(?:[A-Za-z]+\.){2,}", token):
+        pattern = r"\.\s*".join(re.escape(part) for part in token[:-1].split(".")) + r"\."
+    else:
+        return None
+    match = re.compile(pattern).match(raw, cursor)
+    if match:
+        return match.end()
     return None
+
+
+class RawAlignmentError(DataError):
+    def __init__(self, reason: str, detail: str):
+        super().__init__(detail)
+        self.reason = reason
 
 
 def align_wsj_raw(sentences: list[list[str]], raw: str, source: str = "raw WSJ") -> tuple[int, ...]:
@@ -147,29 +174,79 @@ def align_wsj_raw(sentences: list[list[str]], raw: str, source: str = "raw WSJ")
     cursor = 0
     boundaries: list[int] = []
     for si, sentence in enumerate(sentences, 1):
-        for token in sentence:
+        for index, token in enumerate(sentence):
+            previous_end = cursor
             while cursor < len(raw) and raw[cursor].isspace():
                 cursor += 1
             end = _raw_variant_match(raw, cursor, token)
             if end is None:
+                # PTB can annotate two roles of the same printed dot, e.g. "U.S." + ".".
+                closing = {"''", "'", "-RRB-", "-RSB-", "-RCB-"}
+                if (token == "." and index > 0 and re.search(r"[A-Za-z]\.$", sentence[index - 1])
+                        and previous_end and raw[previous_end - 1] == "."
+                        and (index == len(sentence) - 1 or sentence[index + 1] in closing)):
+                    cursor = previous_end
+                    continue
                 context = raw[max(0, cursor - 25) : cursor + 35]
-                raise DataError(
+                raise RawAlignmentError("token_mismatch",
                     f"Alignment failed in {source}, sentence {si}, token {token!r}, "
                     f"offset {cursor}; raw text: {context!r}"
                 )
             cursor = end
         boundaries.append(cursor)
-    if raw[cursor:].strip():
-        raise DataError(f"Unaligned trailing nonwhitespace text in {source}")
+    suffix = raw[cursor:].strip()
+    if suffix:
+        reason = "unannotated_trailing_quote" if suffix in {'"', "”", "''"} else "unmatched_raw_suffix"
+        raise RawAlignmentError(reason, f"Unaligned trailing nonwhitespace text in {source}")
     return tuple(boundaries)
+
+
+# The Treebank raw release uses .START as a header, sometimes after a headline.
+# Recognize it only as a whole token at the end of a physical line.
+START_HEADER = re.compile(r"(?<!\S)\.START(?=[^\S\r\n]*(?:\r|\n|$))")
+
+
+def project_raw_text(raw: str) -> tuple[str, list[int]]:
+    """Remove release layout. Map exclusive model-text ends to original code-point ends.
+
+    Every non-whitespace, non-header character survives exactly. A model space
+    represents the entire source separator. Gold endings never point after spaces.
+    """
+    visible = START_HEADER.sub(lambda match: " " * len(match.group()), raw)
+    surface = []
+    raw_ends = [0]
+    for word in re.finditer(r"\S+", visible):
+        if surface:
+            surface.append(" ")
+            raw_ends.append(word.start())
+        surface.append(word.group())
+        raw_ends.extend(range(word.start() + 1, word.end() + 1))
+    return "".join(surface), raw_ends
+
+
+def project_ptb_raw_bytes(raw_bytes: bytes) -> tuple[str, list[int], dict[str, str]]:
+    # Preserve byte values in legacy single-byte files; never replace bad bytes.
+    try:
+        raw = raw_bytes.decode("utf-8")
+        encoding = "utf-8"
+    except UnicodeDecodeError:
+        raw = raw_bytes.decode("iso-8859-1")
+        encoding = "iso-8859-1"
+    text, raw_ends = project_raw_text(raw)
+    return text, raw_ends, {
+        "raw_sha256": hashlib.sha256(raw_bytes).hexdigest(),
+        "raw_encoding": encoding,
+        "raw_characters": str(len(raw)),
+        "raw_layout": "remove release .START markers; trim and map each whitespace run to one space",
+    }
 
 
 def _lookup_raw(raw_root: Path | None, stem: str) -> Path | None:
     if raw_root is None:
         return None
     matches = []
-    for suffix in (".txt", ".raw"):
-        matches.extend(raw_root.rglob(stem + suffix))
+    for suffix in (".txt", ".raw", ""):
+        matches.extend(path for path in raw_root.rglob(stem + suffix) if path.is_file())
     if len(matches) > 1:
         raise DataError(f"Ambiguous raw files for {stem}: {matches}")
     return matches[0] if matches else None
@@ -188,7 +265,15 @@ def convert_wsj_file(path: Path, raw_root: Path | None = None) -> Document:
         raise DataError(f"Unsupported WSJ format: {path.name} (expected .mrg, .pos, or .words)")
 
     raw_file = _lookup_raw(raw_root, path.stem)
-    if raw_file is not None:
+    raw_metadata = {}
+    original_ends = None
+    if raw_file is not None and not raw_file.suffix:
+        text, raw_ends, raw_metadata = project_ptb_raw_bytes(raw_file.read_bytes())
+        raw_metadata["raw_file"] = raw_file.name
+        ends = align_wsj_raw(sentences, text, str(raw_file))
+        original_ends = tuple(raw_ends[end] for end in ends)
+        alignment = "raw"
+    elif raw_file is not None:
         with raw_file.open(encoding="utf-8-sig", newline="") as stream:
             text = stream.read()
         ends = align_wsj_raw(sentences, text, str(raw_file))
@@ -199,8 +284,9 @@ def convert_wsj_file(path: Path, raw_root: Path | None = None) -> Document:
 
     document = Document(
         doc_id=path.stem.lower(), source="wsj", split=split, text=text,
-        sentence_end_offsets=ends,
+        sentence_end_offsets=ends, raw_sentence_end_offsets=original_ends,
         provenance={
+            **raw_metadata,
             "input_file": path.name,
             "wsj_section": section,
             "alignment": alignment,

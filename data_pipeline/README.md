@@ -15,7 +15,7 @@ python -m unittest discover -s tests -v
 
 ## Convert WSJ
 
-Provide individual Penn Treebank files such as `wsj/02/wsj_0201.mrg` (or `wsj_0201.pos`). An optional raw-text directory may contain corresponding `wsj_0201.txt` or `wsj_0201.raw` files.
+For the complete NYU corpus, use the `wsj-ptb` archive command in the [handoff guide](INTEGRATION.md). It pairs each standard parse with its original raw article, projects successful alignments to model-facing text, and records the original offsets separately. For extracted individual files, provide individual Penn Treebank files such as `wsj/02/wsj_0201.mrg` (or `wsj_0201.pos`). An optional raw-text directory may contain corresponding `wsj_0201.txt` or `wsj_0201.raw` files.
 
 ```sh
 sbd-corpora wsj --input /path/to/PTB/wsj --raw-root /path/to/wsj/raw --output processed
@@ -24,7 +24,7 @@ sbd-corpora validate --dataset processed/wsj
 
 If original raw text is available, offsets are validated against that exact text. If raw text is missing, the pipeline detokenizes the Penn Treebank tokens and marks the document's provenance as `detokenized`. When raw alignment fails, it raises an error rather than silently inventing gold offsets.
 
-The original PTB is separately licensed, so **no Penn Treebank data is bundled or committed**. The `.pos` files in the earlier HW3 upload combine sections (for example `WSJ_02-21.pos`); the converter deliberately rejects that aggregate because the project split requires each section to be identifiable. The course files `WSJ_23.words` and `WSJ_24.pos` each supply one section-level development document. Blank lines in either file delimit gold sentences.
+For the original NYU course ZIP, use `sbd-corpora wsj-course`. This command checks the exact token sequence before recovering article IDs from a verified structural index. A stand-alone mixed-section file lacks this verification and the general `wsj` command rejects it. The [handoff guide](INTEGRATION.md) covers the verified course path, sections 00 and 01, and how to add section 22.
 
 WSJ section assignment is **exactly** the project proposal, not the HW3 assignment:
 
@@ -72,7 +72,7 @@ processed/ud_ewt/manifest.json
 {"document_id":"wsj_2301","paragraph_start_offsets":[0],"provenance":{"alignment":"detokenized","input_file":"wsj_2301.pos","offset_unit":"unicode_codepoints_exclusive_end","wsj_section":"23"},"source":"wsj","split":"dev","text":"Hello. No."}
 ```
 
-`gold.jsonl` contains only the boundary annotations:
+`gold.jsonl` contains boundary annotations. In the paired-archive workflow, an aligned article also has `raw_sentence_end_offsets` relative to its original decoded article. All models and scoring commands use `sentence_end_offsets` relative to the emitted document text.
 
 ```json
 {"document_id":"wsj_2301","sentence_end_offsets":[6,10]}
