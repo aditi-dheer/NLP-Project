@@ -1,0 +1,9 @@
+wsj_article_counts.tsv contains counts of sentence IDs by WSJ article.
+Derived from the PCEDT WSJ component of Universal Dependencies Czech-PDTC, release r2.17.
+Source: https://github.com/UniversalDependencies/UD_Czech-PDTC/tree/r2.17
+Modification: grouped structural sentence identifiers by original WSJ article.
+
+The Czech UD treebank is derived from the Prague Dependency Treebank – Consolidated 2.0 (PDT-C 2.0) and is distributed under the same license terms as PDT-C 2.0, which is
+CreativeCommons BY-NC-SA 4.0
+http://creativecommons.org/licenses/by-nc-sa/4.0/
+http://creativecommons.org/licenses/by-nc-sa/4.0/legalcode

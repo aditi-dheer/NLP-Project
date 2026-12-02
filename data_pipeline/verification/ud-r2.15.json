@@ -1,0 +1,163 @@
+{
+  "release": "r2.15",
+  "verification": "source metadata, original document identity, text and offsets only",
+  "treebanks": {
+    "EWT": {
+      "repository": "https://github.com/UniversalDependencies/UD_English-EWT",
+      "commit": "4dc8e10cf32352e11ab2c46e024b19853b91546e",
+      "stats_xml_sha256": "36b8ca75a1ac939532b1ba9780efa8907e68a29f15103d4520553fe208226d5b",
+      "license": "CC BY-SA 4.0",
+      "splits": {
+        "train": {
+          "source_file": "en_ewt-ud-train.conllu",
+          "source_sha256": "a049fc40822e21593ff89ccd0a4b081443f09fae71b61f813c624aa598f6c566",
+          "source_url": "https://github.com/UniversalDependencies/UD_English-EWT/blob/4dc8e10cf32352e11ab2c46e024b19853b91546e/en_ewt-ud-train.conllu",
+          "documents_sha256": "1f7364b0779620a38e1f19ccce42754b74a59ef0b8f47a8d15237c273e5267ab",
+          "gold_sha256": "ff3ad49cda40ae2a0cf2d17422bd26cadbe42621c0a5bba2c0d3dbb590844c8f",
+          "documents": 540,
+          "sentences": 12544,
+          "characters": 1009476,
+          "source_has_text_for_every_sentence": true,
+          "document_inventory_verified": true,
+          "additional_ids_only_in_working_inventory": [],
+          "verified_sentence_spans": 12544
+        },
+        "dev": {
+          "source_file": "en_ewt-ud-dev.conllu",
+          "source_sha256": "14a82ce2c4c4648c3e7c4efc76872c85c5f4c39643fcb7f9c91a45a58157a270",
+          "source_url": "https://github.com/UniversalDependencies/UD_English-EWT/blob/4dc8e10cf32352e11ab2c46e024b19853b91546e/en_ewt-ud-dev.conllu",
+          "documents_sha256": "6acd7499143ea8e4a82d58dfb7a0566bb7c5c7202e7a08b8ddbb86a6b05853e6",
+          "gold_sha256": "a57636a611dd19dc6ae37273596f98b08bea2345e068447086a23020d371eaff",
+          "documents": 318,
+          "sentences": 2001,
+          "characters": 125487,
+          "source_has_text_for_every_sentence": true,
+          "document_inventory_verified": true,
+          "additional_ids_only_in_working_inventory": [],
+          "verified_sentence_spans": 2001
+        },
+        "test": {
+          "source_file": "en_ewt-ud-test.conllu",
+          "source_sha256": "0612e45914359e4b36d187ef2bfeaf66fc8933210925be985c5fbf6a9e311036",
+          "source_url": "https://github.com/UniversalDependencies/UD_English-EWT/blob/4dc8e10cf32352e11ab2c46e024b19853b91546e/en_ewt-ud-test.conllu",
+          "documents_sha256": "983b41a1ec0089077f7ed348afb636ae700b1039da1674c20fa479508a8b941d",
+          "gold_sha256": "b4204736f63b3fce8fbf3c79f09f3416a8fc18edaf54bac550508c8cedafe564",
+          "documents": 316,
+          "sentences": 2077,
+          "characters": 124918,
+          "source_has_text_for_every_sentence": true,
+          "document_inventory_verified": true,
+          "additional_ids_only_in_working_inventory": [],
+          "verified_sentence_spans": 2077
+        }
+      },
+      "cross_split_document_id_overlap": 0,
+      "identical_document_text_groups_across_splits": []
+    },
+    "GUM": {
+      "repository": "https://github.com/UniversalDependencies/UD_English-GUM",
+      "commit": "34d01cb603867d0c085896e8286a0fe01229fa37",
+      "stats_xml_sha256": "a008b5160bde170f4015d73da6c6c8c7e7c7801bb6114a0b1ff4f4f5a4640727",
+      "license": "CC BY-NC-SA 4.0",
+      "splits": {
+        "train": {
+          "source_file": "en_gum-ud-train.conllu",
+          "source_sha256": "2c25ae2a7c51ac467777eeeb0beae46b46e389c5e8c5d6f8a0513b0e0f7683af",
+          "source_url": "https://github.com/UniversalDependencies/UD_English-GUM/blob/34d01cb603867d0c085896e8286a0fe01229fa37/en_gum-ud-train.conllu",
+          "documents_sha256": "7e75ce42bac7ae6e55f191825de366241af68bd63037cc7f2c1493b545657f78",
+          "gold_sha256": "a352eebe2babcc89f4e71c00af67242e2611d40a980f9abeacef15735cdfc64f",
+          "documents": 165,
+          "sentences": 9520,
+          "characters": 803367,
+          "source_has_text_for_every_sentence": true,
+          "document_inventory_verified": true,
+          "additional_ids_only_in_working_inventory": [
+            "GUM_court_loan",
+            "GUM_court_mitigation",
+            "GUM_essay_evolved",
+            "GUM_essay_fear",
+            "GUM_letter_arendt",
+            "GUM_letter_mandela",
+            "GUM_podcast_bezos",
+            "GUM_podcast_wrestling",
+            "GUM_reddit_bobby",
+            "GUM_reddit_callout",
+            "GUM_reddit_card",
+            "GUM_reddit_conspiracy",
+            "GUM_reddit_gender",
+            "GUM_reddit_introverts",
+            "GUM_reddit_polygraph",
+            "GUM_reddit_racial",
+            "GUM_reddit_ring",
+            "GUM_reddit_social",
+            "GUM_reddit_space",
+            "GUM_reddit_steak",
+            "GUM_reddit_stroke",
+            "GUM_reddit_superman"
+          ],
+          "verified_sentence_spans": 9520,
+          "reddit_documents": 0,
+          "empty_or_placeholder_sentence_texts": 0
+        },
+        "dev": {
+          "source_file": "en_gum-ud-dev.conllu",
+          "source_sha256": "6625c7dcdf8440cc8d098aef13e84ed5585c7a9484c47a07ac9f15e73a6b02a6",
+          "source_url": "https://github.com/UniversalDependencies/UD_English-GUM/blob/34d01cb603867d0c085896e8286a0fe01229fa37/en_gum-ud-dev.conllu",
+          "documents_sha256": "083f86c0ab98f53992d444f566298b54e5464278e3813ad36d7733559c72ddbd",
+          "gold_sha256": "6526c84d1d14d55c54063c2e0d7d15f5ee4748e08254b997c4954b094db2df4f",
+          "documents": 26,
+          "sentences": 1341,
+          "characters": 115883,
+          "source_has_text_for_every_sentence": true,
+          "document_inventory_verified": true,
+          "additional_ids_only_in_working_inventory": [],
+          "verified_sentence_spans": 1341,
+          "reddit_documents": 0,
+          "empty_or_placeholder_sentence_texts": 0
+        },
+        "test": {
+          "source_file": "en_gum-ud-test.conllu",
+          "source_sha256": "99deb5746618d8ab83e5cafc2d07851e76389b2c8babf5ad9e5ef176a4619114",
+          "source_url": "https://github.com/UniversalDependencies/UD_English-GUM/blob/34d01cb603867d0c085896e8286a0fe01229fa37/en_gum-ud-test.conllu",
+          "documents_sha256": "310fca79ad0425424590abb8add179d2e9168459504bd9c2381e0e06b7d480e3",
+          "gold_sha256": "b60a74c9b08fb5cc1ee08732d03cf7e1de537070481c92a04a1f406303133b57",
+          "documents": 26,
+          "sentences": 1285,
+          "characters": 122118,
+          "source_has_text_for_every_sentence": true,
+          "document_inventory_verified": true,
+          "additional_ids_only_in_working_inventory": [],
+          "verified_sentence_spans": 1285,
+          "reddit_documents": 0,
+          "empty_or_placeholder_sentence_texts": 0
+        }
+      },
+      "cross_split_document_id_overlap": 0,
+      "identical_document_text_groups_across_splits": []
+    },
+    "GENTLE": {
+      "repository": "https://github.com/UniversalDependencies/UD_English-GENTLE",
+      "commit": "12cbbbbf9edef2036309cb3bb8e8db346cdad815",
+      "stats_xml_sha256": "51a23bbaf548261e5c9b3c2def29e5cb6224457fdf06dd72e1db039b007b890d",
+      "license": "CC BY-NC-SA 4.0",
+      "splits": {
+        "test": {
+          "source_file": "en_gentle-ud-test.conllu",
+          "source_sha256": "d3a2820c0b831eeac3666a2dbf6c189d70bf9e6d20de61d8fbc03690e0c0652a",
+          "source_url": "https://github.com/UniversalDependencies/UD_English-GENTLE/blob/12cbbbbf9edef2036309cb3bb8e8db346cdad815/en_gentle-ud-test.conllu",
+          "documents_sha256": "056b3eaafc645f0a9ba899b7908de618419531c98b63d930e909a1772c4f6111",
+          "gold_sha256": "f1893c8aecfe525cc60b5332f998048c036af281473c554ec0fe810d059a0cea",
+          "documents": 26,
+          "sentences": 1334,
+          "characters": 87431,
+          "source_has_text_for_every_sentence": true,
+          "document_inventory_verified": true,
+          "additional_ids_only_in_working_inventory": [],
+          "verified_sentence_spans": 1334
+        }
+      },
+      "cross_split_document_id_overlap": 0,
+      "identical_document_text_groups_across_splits": []
+    }
+  }
+}
