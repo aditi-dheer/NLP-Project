@@ -2,6 +2,7 @@
 
   train    --train-docs D --train-gold G --dev-docs D --dev-gold G --model out.joblib
   predict  --model M --docs D --out pred.json
+  hybrid   --model M --domain-docs D --docs D --out pred.json   (System D)
   external --tool punkt|punkt-trained|opennlp|ersatz|splitta --docs D --out pred.json [...]
   eval     --docs D --gold G --pred P [--errors N]
   ablate   --train-docs ... --dev-docs ...      (dev-only feature ablations)
@@ -15,6 +16,7 @@ from .classifier import SentenceSplitter
 from .evaluate import candidate_recall, errors, punct_candidate_error_rate, score
 from .features import ALL_GROUPS
 from .io import read_docs, read_offsets, write_offsets
+from .stats import UnsupervisedStats
 
 
 def _fmt(name, s, cr=None):
@@ -43,6 +45,17 @@ def cmd_predict(a):
     m = SentenceSplitter.load(a.model)
     write_offsets(a.out, m.predict(read_docs(a.docs)))
     print("wrote", a.out)
+
+
+def cmd_hybrid(a):
+    """System D: WSJ-trained classifier weights, unchanged; abbreviation and
+    sentence-starter statistics replaced with Punkt-style counts estimated
+    from unlabeled target-domain text (no target labels used)."""
+    m = SentenceSplitter.load(a.model)
+    domain_texts = list(read_docs(a.domain_docs).values())
+    m.set_stats(UnsupervisedStats(domain_texts))
+    write_offsets(a.out, m.predict(read_docs(a.docs)))
+    print("wrote %s (domain stats from %d unlabeled docs)" % (a.out, len(domain_texts)))
 
 
 def cmd_external(a):
@@ -102,6 +115,14 @@ def main(argv=None):
     pr.add_argument("--model", required=True); pr.add_argument("--docs", required=True)
     pr.add_argument("--out", required=True)
     pr.set_defaults(f=cmd_predict)
+
+    hy = sp.add_parser("hybrid")
+    hy.add_argument("--model", required=True, help="WSJ-trained classifier (System C)")
+    hy.add_argument("--domain-docs", required=True,
+                    help="unlabeled target-domain docs for Punkt-style stats (no gold used)")
+    hy.add_argument("--docs", required=True)
+    hy.add_argument("--out", required=True)
+    hy.set_defaults(f=cmd_hybrid)
 
     e = sp.add_parser("external")
     e.add_argument("--tool", required=True,

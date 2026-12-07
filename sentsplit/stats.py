@@ -81,12 +81,30 @@ class UnsupervisedStats(WordStats):
               is short is likely an abbreviation.
     starter : a word that is capitalised after a period-ended token and also
               appears lower-case elsewhere is likely an ordinary sentence starter.
+
+    Calibration note (System D, dev results): the classifier's bucket weights
+    (R_starter_score=N, L_abbr_score=N in features.py) were fit against
+    LabeledStats p-values, which condition on "this word immediately follows
+    a boundary CANDIDATE". starter() mirrors that conditioning (count
+    capitalisation only among occurrences right after a period), rather than
+    among all occurrences of the word anywhere in the corpus -- the earlier
+    version used the latter, which crushed common words like "the" to a
+    near-zero score (most of their occurrences are unrelated, lower-case,
+    mid-sentence uses) and made System D strictly worse than System C on
+    every dev set. With the matching conditioning, System D is roughly on
+    par with System C on UD EWT/GUM dev, trading a little precision for
+    better recall on GUM. abbrev() still conflates "almost always written
+    with a period" (true abbreviations) with "often stands alone as a whole
+    one-word utterance ending in a period" (common in casual text, e.g.
+    "no."), which real Punkt separates with a proper collocation test this
+    placeholder does not implement.
     """
 
     def __init__(self, texts: List[str]):
         import re
         tok = re.compile(r"[A-Za-z][A-Za-z.\-']*\.?")
-        with_p, total, cap_after_p, lower_seen = Counter(), Counter(), Counter(), Counter()
+        with_p, total, lower_seen = Counter(), Counter(), Counter()
+        after_period, cap_after_p = Counter(), Counter()
         for text in texts:
             prev_period = False
             for t in tok.findall(text):
@@ -94,13 +112,21 @@ class UnsupervisedStats(WordStats):
                 total[w] += 1
                 if t.endswith("."):
                     with_p[w] += 1
-                if t[0].isupper() and prev_period:
-                    cap_after_p[w] += 1
+                if prev_period:
+                    # P(capitalised | follows a period) -- conditioned on the
+                    # same event LabeledStats.starter conditions on, not on
+                    # all occurrences of the word anywhere in the corpus
+                    # (that denominator crushes common words like "the" to
+                    # near zero, since most of their occurrences are
+                    # unrelated mid-sentence, lower-case uses).
+                    after_period[w] += 1
+                    if t[0].isupper():
+                        cap_after_p[w] += 1
                 if t[0].islower():
                     lower_seen[w] += 1
                 prev_period = t.endswith(".")
         self.with_p, self.total = with_p, total
-        self.cap_after_p, self.lower_seen = cap_after_p, lower_seen
+        self.after_period, self.cap_after_p, self.lower_seen = after_period, cap_after_p, lower_seen
 
     def abbrev(self, key):
         n = self.total.get(key, 0)
@@ -112,7 +138,7 @@ class UnsupervisedStats(WordStats):
         return min(0.99, frac * short), n
 
     def starter(self, key):
-        n = self.total.get(key, 0)
+        n = self.after_period.get(key, 0)
         if n == 0:
             return 0.5, 0
-        return (self.cap_after_p[key] + 0.5) / (self.total[key] + 1.0), n
+        return (self.cap_after_p[key] + 0.5) / (n + 1.0), n
