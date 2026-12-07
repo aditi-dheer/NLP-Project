@@ -83,7 +83,13 @@ class SentenceSplitter:
     def split(self, text: str, threshold: Optional[float] = None) -> List[int]:
         """Sorted sentence-end offsets (includes the document-final end)."""
         th = self.threshold if threshold is None else threshold
-        ends = [c.offset for c, p in self.candidate_probs(text) if p >= th]
+        # WSJ training text has its layout collapsed to single spaces (see
+        # project_raw_text), so no "para" candidate ever occurs during fit():
+        # DictVectorizer has no column for kind=para and the model is blind
+        # to it. A blank line ending a line of text is a boundary regardless
+        # of domain, so treat it the same deterministic way System B does
+        # rather than asking an untrained feature to generalize.
+        ends = [c.offset for c, p in self.candidate_probs(text) if p >= th or c.kind == "para"]
         end = final_offset(text)
         if end > 0:
             ends.append(end)
