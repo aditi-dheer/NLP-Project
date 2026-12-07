@@ -126,7 +126,7 @@ tests/                    model, scorer and integration tests
 ```
 Setup: `pip install -r requirements.txt`. Run the model and corpus tests from the repository root with `python -m pytest -q`.
 
-## Classifier and hybrid (Aditi / Yang)
+## Classifier and hybrid (Aditi)
 
 ```
 # train System C on WSJ, tune the decision threshold on WSJ dev
